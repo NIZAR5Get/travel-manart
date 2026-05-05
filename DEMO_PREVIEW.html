@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voyageur – Live Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy-950: #060d1a; --navy-900: #0A1628; --navy-800: #0e1f45;
+    --navy-700: #162f66; --navy-600: #1d3d82; --navy-500: #2a52a0;
+    --navy-400: #4872bf; --navy-200: #b3c7eb; --navy-100: #d9e3f5;
+    --navy-50:  #f0f4fb;
+    --amber-600: #D97706; --amber-500: #F59E0B; --amber-400: #FBBF24;
+    --cream: #FFFBF5;
+    --shadow: 0 4px 24px rgba(10,22,40,.10);
+    --radius: 14px;
+  }
+  html, body { height: 100%; background: var(--cream); font-family: 'DM Sans', sans-serif; color: var(--navy-900); }
+  h1,h2,h3,h4 { font-family: 'Playfair Display', Georgia, serif; }
+  button { cursor: pointer; font-family: inherit; }
+  a { text-decoration: none; color: inherit; }
+  img { display: block; }
+
+  /* ── Layout ────── */
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+  .main { flex: 1; }
+
+  /* ── Navbar ────── */
+  nav.bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,22,40,.96); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.06);
+  }
+  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .logo-icon { width: 32px; height: 32px; background: var(--amber-500); border-radius: 8px;
+               display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo span { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #fff; }
+  .nav-links { display: flex; gap: 28px; align-items: center; }
+  .nav-links a { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.75);
+                 transition: color .2s; padding: 4px 0; border-bottom: 2px solid transparent; }
+  .nav-links a:hover, .nav-links a.active { color: var(--amber-400); border-bottom-color: var(--amber-400); }
+  .nav-btns { display: flex; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: none;
+         font-family: inherit; font-weight: 500; border-radius: 100px;
+         cursor: pointer; transition: all .2s; }
+  .btn-primary { background: var(--amber-500); color: #fff; padding: 9px 20px; font-size: 14px; }
+  .btn-primary:hover { background: var(--amber-600); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,158,11,.4); }
+  .btn-ghost { background: rgba(255,255,255,.1); color: #fff; padding: 8px 18px; font-size: 13px;
+               border: 1px solid rgba(255,255,255,.2); }
+  .btn-ghost:hover { background: rgba(255,255,255,.2); }
+  .btn-outline { background: transparent; color: var(--navy-900); padding: 9px 20px;
+                 font-size: 14px; border: 2px solid var(--navy-900); }
+  .btn-outline:hover { background: var(--navy-900); color: #fff; }
+  .user-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1);
+               border-radius: 100px; padding: 5px 14px 5px 6px; cursor: pointer; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--amber-500);
+            display: flex; align-items: center; justify-content: center; font-weight: 700;
+            font-size: 12px; color: #fff; }
+  .user-chip span { font-size: 13px; font-weight: 500; color: #fff; }
+
+  /* ── Pages ────── */
+  .page { display: none; padding-top: 64px; }
+  .page.active { display: block; }
+  section { padding: 64px 0; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Hero ────── */
+  .hero {
+    min-height: calc(100vh - 64px);
+    background: linear-gradient(135deg, rgba(6,13,26,.85) 0%, rgba(10,22,40,.7) 60%, rgba(14,31,69,.6) 100%),
+    url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1400&q=80') center/cover no-repeat;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 80px 24px;
+  }
+  .hero-inner { max-width: 800px; }
+  .hero-badge { display: inline-block; background: rgba(245,158,11,.2); border: 1px solid rgba(245,158,11,.3);
+                color: var(--amber-400); font-size: 13px; padding: 6px 18px; border-radius: 100px; margin-bottom: 24px; }
+  .hero h1 { font-size: clamp(40px, 6vw, 68px); font-weight: 700; color: #fff; line-height: 1.1; margin-bottom: 20px; }
+  .hero h1 span { color: var(--amber-400); }
+  .hero p { font-size: 18px; color: rgba(255,255,255,.7); max-width: 560px; margin: 0 auto 36px; line-height: 1.7; }
+  .search-bar { display: flex; gap: 12px; max-width: 600px; margin: 0 auto 48px; }
+  .search-bar input { flex: 1; padding: 14px 20px; border-radius: 16px;
+                      background: rgba(255,255,255,.95); border: none; font-size: 15px;
+                      color: var(--navy-900); outline: none; }
+  .search-bar input::placeholder { color: #94a3b8; }
+  .search-btn { background: var(--amber-500); color: #fff; border: none; border-radius: 16px;
+                padding: 14px 28px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s; white-space: nowrap; }
+  .search-btn:hover { background: var(--amber-600); }
+  .hero-stats { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+  .hero-stat p:first-child { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--amber-400); }
+  .hero-stat p:last-child  { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 2px; }
+
+  /* ── Section headings ────── */
+  .section-label { font-size: 13px; color: var(--amber-600); font-weight: 600; letter-spacing: .08em;
+                   text-transform: uppercase; margin-bottom: 8px; }
+  .section-title { font-size: clamp(26px, 4vw, 38px); font-weight: 700; color: var(--navy-900); margin-bottom: 12px; }
+  .section-sub   { font-size: 16px; color: #64748b; max-width: 520px; line-height: 1.6; }
+
+  /* ── Trip cards ────── */
+  .trips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .trip-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow);
+               transition: all .35s; cursor: pointer; border: 1px solid var(--navy-100); }
+  .trip-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(10,22,40,.14); }
+  .trip-img { position: relative; height: 210px; overflow: hidden; }
+  .trip-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .trip-card:hover .trip-img img { transform: scale(1.08); }
+  .trip-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,22,40,.55) 0%, transparent 55%); }
+  .cat-badge { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,.92);
+               border-radius: 100px; padding: 4px 12px; font-size: 12px; font-weight: 600;
+               color: var(--navy-900); }
+  .fav-btn { position: absolute; bottom: 12px; right: 12px; width: 34px; height: 34px;
+             background: rgba(255,255,255,.9); border: none; border-radius: 50%;
+             display: flex; align-items: center; justify-content: center; cursor: pointer;
+             font-size: 16px; transition: all .2s; }
+  .fav-btn:hover { background: #ef4444; color: #fff; transform: scale(1.15); }
+  .fav-btn.active { background: #ef4444; color: #fff; }
+  .trip-body { padding: 18px; }
+  .trip-loc  { font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  .trip-loc::before { content: '📍'; font-size: 11px; }
+  .trip-title { font-size: 18px; font-weight: 700; color: var(--navy-900); margin-bottom: 10px; line-height: 1.3; }
+  .trip-meta  { display: flex; gap: 14px; font-size: 12px; color: #64748b; margin-bottom: 14px; flex-wrap: wrap; }
+  .trip-meta span { display: flex; align-items: center; gap: 4px; }
+  .trip-footer { display: flex; align-items: flex-end; justify-content: space-between;
+                 padding-top: 12px; border-top: 1px solid var(--navy-100); }
+  .trip-price-label { font-size: 11px; color: #94a3b8; }
+  .trip-price { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--navy-900); }
+  .trip-cta   { background: var(--amber-500); color: #fff; border: none; border-radius: 100px;
+                padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+                transition: all .2s; }
+  .trip-cta:hover { background: var(--amber-600); }
+
+  /* ── Filter bar ────── */
+  .filter-bar { background: #fff; border-radius: 16px; padding: 16px; border: 1px solid var(--navy-100);
+                box-shadow: var(--shadow); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
+  .filter-bar input, .filter-bar select { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--navy-200);
+                                           font-size: 13px; color: var(--navy-900); flex: 1; min-width: 150px;
+                                           background: #fff; font-family: inherit; outline: none; }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--amber-500); }
+  .filter-tag { display: flex; align-items: center; gap: 6px; background: var(--amber-500); color: #fff;
+                border-radius: 100px; padding: 6px 14px; font-size: 13px; font-weight: 500; }
+  .filter-tag button { background: none; border: none; color: #fff; cursor: pointer; font-size: 16px;
+                       line-height: 1; padding: 0; }
+
+  /* ── Auth pages ────── */
+  .auth-layout { display: flex; min-height: calc(100vh - 64px); }
+  .auth-img { flex: 1; min-height: 500px; background: linear-gradient(135deg, rgba(6,13,26,.8) 0%, rgba(10,22,40,.6) 100%),
+              url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80') center/cover; display: none; }
+  @media(min-width:900px){ .auth-img { display: flex; flex-direction: column; justify-content: flex-end; padding: 48px; }
+    .auth-form-wrap { flex: 0 0 480px; } }
+  .auth-img h2 { font-size: 36px; color: #fff; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+  .auth-img p  { color: rgba(255,255,255,.65); font-size: 16px; line-height: 1.6; }
+  .auth-form-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px; background: var(--cream); }
+  .auth-card { width: 100%; max-width: 420px; }
+  .auth-card h1 { font-size: 32px; font-weight: 700; color: var(--navy-900); margin-bottom: 6px; }
+  .auth-card .sub { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+  .auth-card .sub a { color: var(--amber-600); font-weight: 500; cursor: pointer; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--navy-700); margin-bottom: 6px; }
+  .form-group input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--navy-200);
+                      font-size: 14px; color: var(--navy-900); background: #fff; font-family: inherit; outline: none;
+                      transition: border .2s; }
+  .form-group input:focus { border-color: var(--amber-500); }
+  .form-submit { width: 100%; padding: 14px; background: var(--amber-500); color: #fff; border: none;
+                 border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s;
+                 font-family: inherit; }
+  .form-submit:hover { background: var(--amber-600); transform: translateY(-1px); }
+  .demo-box { margin-top: 20px; background: var(--navy-50); border: 1px solid var(--navy-100);
+              border-radius: 12px; padding: 12px 14px; }
+  .demo-box p { font-size: 12px; font-weight: 600; color: var(--navy-600); margin-bottom: 4px; }
+  .demo-box span { font-size: 12px; color: var(--navy-500); display: block; line-height: 1.8; }
+
+  /* ── Trip detail ────── */
+  .detail-hero { height: 60vh; min-height: 400px; position: relative; overflow: hidden; }
+  .detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .detail-hero-overlay { position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(6,13,26,.8) 0%, rgba(10,22,40,.3) 50%, rgba(6,13,26,.25) 100%); }
+  .detail-hero-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 32px; }
+  .detail-hero-info h1 { font-size: clamp(28px, 4vw, 46px); font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .detail-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px;
+           border-radius: 100px; font-size: 12px; font-weight: 600; }
+  .badge-amber { background: var(--amber-500); color: #fff; }
+  .badge-glass { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(6px); }
+  .detail-meta-row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .detail-meta-item { display: flex; align-items: center; gap: 6px; font-size: 14px; color: rgba(255,255,255,.8); }
+  .detail-body { display: grid; grid-template-columns: 1fr 340px; gap: 32px; max-width: 1200px;
+                 margin: 0 auto; padding: 40px 24px; }
+  @media(max-width:900px) { .detail-body { grid-template-columns: 1fr; } }
+  .detail-section { margin-bottom: 32px; }
+  .detail-section h2 { font-size: 22px; font-weight: 700; color: var(--navy-900); margin-bottom: 14px; }
+  .detail-section p  { color: #4a5568; line-height: 1.75; }
+  .highlights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .highlight-item { display: flex; align-items: center; gap: 10px; background: #fffbeb;
+                    border: 1px solid #fde68a; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+  .highlight-check { width: 20px; height: 20px; background: var(--amber-500); border-radius: 50%;
+                     display: flex; align-items: center; justify-content: center; color: #fff;
+                     font-size: 11px; flex-shrink: 0; }
+  .booking-card { background: #fff; border-radius: 20px; border: 1px solid var(--navy-100);
+                  box-shadow: 0 8px 32px rgba(10,22,40,.10); overflow: hidden; position: sticky; top: 84px; }
+  .booking-card-header { background: var(--navy-900); padding: 22px; }
+  .booking-price { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--amber-400); }
+  .booking-price-sub { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 4px; }
+  .booking-form { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .booking-form input, .booking-form textarea { width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: 1.5px solid var(--navy-200); font-size: 14px; font-family: inherit; color: var(--navy-900); outline: none; }
+  .booking-form input:focus, .booking-form textarea:focus { border-color: var(--amber-500); }
+  .quantity-row { display: flex; align-items: center; gap: 10px; }
+  .qty-btn { width: 36px; height: 36px; background: var(--navy-100); border: none; border-radius: 10px;
+             font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center;
+             justify-content: center; color: var(--navy-900); transition: background .2s; flex-shrink: 0; }
+  .qty-btn:hover { background: var(--navy-200); }
+  .qty-display { flex: 1; text-align: center; font-size: 20px; font-weight: 700; color: var(--navy-900); }
+  .price-summary { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px; }
+  .price-row { display: flex; justify-content: space-between; font-size: 13px; color: #64748b;
+               padding: 3px 0; }
+  .price-row.total { font-weight: 700; color: var(--navy-900); font-size: 16px;
+                     padding-top: 10px; margin-top: 6px; border-top: 1px solid #fde68a; }
+
+  /* ── Dashboard ────── */
+  .admin-layout { display: flex; min-height: calc(100vh - 64px); }
+  .sidebar { width: 240px; background: var(--navy-900); flex-shrink: 0; padding: 24px 0; display: flex; flex-direction: column; }
+  .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+                  font-size: 14px; font-weight: 500; color: rgba(255,255,255,.6);
+                  cursor: pointer; transition: all .2s; border-left: 3px solid transparent; }
+  .sidebar-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+  .sidebar-item.active { color: var(--amber-400); background: rgba(245,158,11,.08); border-left-color: var(--amber-500); }
+  .sidebar-item .icon { font-size: 18px; }
+  .admin-content { flex: 1; padding: 32px; background: #f8fafc; overflow-y: auto; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #e2e8f0;
+               box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center;
+               justify-content: center; font-size: 18px; margin-bottom: 12px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy-900); }
+  .stat-label { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .stat-change { font-size: 12px; color: #10b981; font-weight: 600; margin-top: 4px; }
+
+  /* ── Bookings page ────── */
+  .booking-list { display: flex; flex-direction: column; gap: 16px; }
+  .booking-item { background: #fff; border-radius: 16px; border: 1px solid var(--navy-100);
+                  box-shadow: var(--shadow); overflow: hidden; display: flex; }
+  .booking-thumb { width: 130px; flex-shrink: 0; overflow: hidden; }
+  .booking-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .booking-info { flex: 1; padding: 18px; }
+  .booking-title { font-size: 17px; font-weight: 700; color: var(--navy-900); margin-bottom: 4px; }
+  .booking-ref { font-size: 11px; color: #94a3b8; font-family: monospace; }
+  .booking-details { display: flex; gap: 20px; margin: 10px 0; flex-wrap: wrap; }
+  .booking-detail { font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+  .booking-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--navy-100); }
+  .status-pill { padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+  .status-confirmed { background: #dcfce7; color: #15803d; }
+  .status-pending   { background: #fef9c3; color: #854d0e; }
+  .status-cancelled { background: #fee2e2; color: #b91c1c; }
+  .status-completed { background: var(--navy-100); color: var(--navy-700); }
+
+  /* ── Admin table ────── */
+  .admin-table-wrap { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0;
+                      box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: #f8fafc; }
+  th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700;
+       text-transform: uppercase; letter-spacing: .06em; color: #64748b; }
+  td { padding: 14px 16px; font-size: 14px; color: var(--navy-900); border-top: 1px solid #f1f5f9; }
+  tr:hover td { background: #fafafa; }
+  .action-btn { padding: 5px 8px; border: none; border-radius: 6px; cursor: pointer;
+                font-size: 14px; transition: all .2s; }
+  .action-btn.edit   { background: #eff6ff; color: #1d4ed8; }
+  .action-btn.delete { background: #fef2f2; color: #b91c1c; }
+  .action-btn:hover  { transform: scale(1.1); }
+
+  /* ── Contact page ────── */
+  .contact-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; }
+  @media(max-width:800px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-info-card { background: #fff; border-radius: 20px; border: 1px solid var(--navy-100); padding: 28px; box-shadow: var(--shadow); }
+  .contact-info-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+  .contact-info-icon { width: 44px; height: 44px; background: var(--amber-500); border-radius: 12px;
+                       display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .contact-info-text p:first-child { font-weight: 600; font-size: 14px; color: var(--navy-900); }
+  .contact-info-text p:last-child  { font-size: 13px; color: #64748b; margin-top: 2px; }
+  .contact-form-card { background: #fff; border-radius: 20px; border: 1px solid var(--navy-100); padding: 28px; box-shadow: var(--shadow); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* ── Footer ────── */
+  footer { background: var(--navy-900); color: #fff; padding: 60px 0 24px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+  @media(max-width:900px){ .footer-grid { grid-template-columns: 1fr 1fr; } }
+  .footer-col h4 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .footer-col p  { font-size: 14px; color: rgba(255,255,255,.5); line-height: 1.8; }
+  .footer-col a  { display: block; font-size: 14px; color: rgba(255,255,255,.5);
+                   margin-bottom: 8px; transition: color .2s; cursor: pointer; }
+  .footer-col a:hover { color: var(--amber-400); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,.08); padding-top: 20px;
+                   display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,.3); }
+
+  /* ── Toast ────── */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy-900); color: #fff;
+           border-radius: 12px; padding: 14px 20px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+           z-index: 9999; transform: translateY(100px); opacity: 0; transition: all .4s cubic-bezier(.34,1.56,.64,1);
+           max-width: 320px; border-left: 4px solid var(--amber-500); }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── Misc ────── */
+  .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; }
+  .view-all { font-size: 14px; font-weight: 600; color: var(--amber-600); display: flex; align-items: center;
+              gap: 4px; cursor: pointer; transition: gap .2s; }
+  .view-all:hover { gap: 8px; }
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .why-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 20px;
+              padding: 24px; transition: all .3s; }
+  .why-card:hover { background: rgba(255,255,255,.1); transform: translateY(-3px); }
+  .why-icon { width: 48px; height: 48px; background: rgba(245,158,11,.2); border-radius: 14px;
+              display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+  .why-card:hover .why-icon { background: var(--amber-500); }
+  .why-card h3 { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .why-card p  { font-size: 14px; color: rgba(255,255,255,.5); line-height: 1.6; }
+
+  /* ── Skeleton ────── */
+  .skeleton { background: linear-gradient(90deg, #f0f4fb 25%, #e2e8f0 50%, #f0f4fb 75%);
+              background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  /* ── Profile ────── */
+  .profile-grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+  @media(max-width:800px) { .profile-grid { grid-template-columns: 1fr; } }
+  .profile-sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .profile-avatar-card { background: #fff; border-radius: 20px; border: 1px solid var(--navy-100);
+                          padding: 28px; text-align: center; box-shadow: var(--shadow); }
+  .big-avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--navy-900);
+                display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;
+                font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--amber-400);
+                border: 4px solid #fff; box-shadow: 0 4px 16px rgba(10,22,40,.15); }
+  .profile-name { font-size: 20px; font-weight: 700; color: var(--navy-900); }
+  .profile-email { font-size: 13px; color: #64748b; margin-top: 4px; }
+  .role-badge { display: inline-block; background: var(--navy-100); color: var(--navy-700);
+                border-radius: 100px; padding: 4px 14px; font-size: 12px; font-weight: 600; margin-top: 10px; }
+  .profile-form-card { background: #fff; border-radius: 20px; border: 1px solid var(--navy-100);
+                        padding: 28px; box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+
+<!-- ── TOAST ────────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── NAVBAR ───────────────────────────────────────────────── -->
+<nav class="bar">
+  <div class="logo" onclick="go('home')">
+    <div class="logo-icon">🧭</div>
+    <span>Voyageur</span>
+  </div>
+  <div class="nav-links">
+    <a onclick="go('home')"     id="nl-home"    class="active">Home</a>
+    <a onclick="go('trips')"    id="nl-trips">Destinations</a>
+    <a onclick="go('about')"    id="nl-about">About</a>
+    <a onclick="go('contact')"  id="nl-contact">Contact</a>
+  </div>
+  <div class="nav-btns" id="nav-btns">
+    <button class="btn btn-ghost" onclick="go('login')">Sign In</button>
+    <button class="btn btn-primary" onclick="go('register')">Get Started</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  HOME                                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page active" id="p-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">✦ Award-Winning Travel Experiences</div>
+      <h1>Discover the World's<br><span>Hidden Wonders</span></h1>
+      <p>Expertly crafted journeys to the world's most extraordinary destinations. Your next great adventure begins here.</p>
+      <div class="search-bar">
+        <input type="text" id="hero-search" placeholder="Search destinations, countries…" onkeydown="if(event.key==='Enter') doSearch()" />
+        <button class="search-btn" onclick="doSearch()">Explore</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><p>500+</p><p>Destinations</p></div>
+        <div class="hero-stat"><p>12K+</p><p>Happy Travellers</p></div>
+        <div class="hero-stat"><p>98%</p><p>Satisfaction</p></div>
+        <div class="hero-stat"><p>15+</p><p>Years Experience</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured trips -->
+  <section style="background:#fff">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label">Curated for You</p>
+          <h2 class="section-title">Featured Journeys</h2>
+        </div>
+        <span class="view-all" onclick="go('trips')">View all trips →</span>
+      </div>
+      <div class="trips-grid" id="home-trips"></div>
+    </div>
+  </section>
+
+  <!-- Why us -->
+  <section style="background:var(--navy-900)">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:40px">
+        <h2 style="font-size:36px;color:#fff;font-family:'Playfair Display',serif;font-weight:700">Why Choose Voyageur?</h2>
+        <p style="color:rgba(255,255,255,.5);margin-top:8px">Fifteen years of excellence, thousands of unforgettable memories.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card"><div class="why-icon">🛡️</div><h3>Safe & Secure</h3><p>Your safety is our top priority on every journey we craft for you.</p></div>
+        <div class="why-card"><div class="why-icon">🏆</div><h3>Award-Winning</h3><p>Recognised globally for exceptional travel experiences since 2009.</p></div>
+        <div class="why-card"><div class="why-icon">📞</div><h3>24/7 Support</h3><p>Round-the-clock assistance wherever in the world you may be.</p></div>
+        <div class="why-card"><div class="why-icon">⭐</div><h3>Expert Guides</h3><p>Local experts who bring each destination to life with insider knowledge.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  TRIPS                                                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-trips">
+  <div style="background:var(--navy-900);padding:64px 0 40px;text-align:center">
+    <h1 style="font-size:42px;color:#fff;font-family:'Playfair Display',serif;font-weight:700">Explore All Destinations</h1>
+    <p style="color:rgba(255,255,255,.55);margin-top:8px">Discover your perfect journey from our curated collection.</p>
+  </div>
+  <div class="container" style="padding-top:32px">
+    <div class="filter-bar">
+      <input type="text" id="trip-search" placeholder="🔍  Search trips…" oninput="filterTrips()" style="flex:2" />
+      <select id="cat-filter" onchange="filterTrips()">
+        <option value="">All Categories</option>
+        <option>Adventure</option><option>Beach</option><option>Cultural</option>
+        <option>Wildlife</option><option>Wellness</option>
+      </select>
+      <select id="sort-filter" onchange="filterTrips()">
+        <option value="newest">Newest First</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="rating">Highest Rated</option>
+      </select>
+    </div>
+    <p id="trips-count" style="font-size:13px;color:#64748b;margin-bottom:20px"></p>
+    <div class="trips-grid" id="all-trips"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  TRIP DETAIL                                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-detail">
+  <div class="detail-hero">
+    <img id="detail-img" src="" alt="Trip" />
+    <div class="detail-hero-overlay"></div>
+    <div class="detail-hero-info">
+      <div class="container" style="padding:0 24px">
+        <div class="detail-badges">
+          <span class="badge badge-amber" id="detail-cat"></span>
+          <span class="badge badge-glass" id="detail-diff"></span>
+          <span class="badge badge-glass">✦ Featured</span>
+        </div>
+        <h1 id="detail-title"></h1>
+        <div class="detail-meta-row">
+          <span class="detail-meta-item">📍 <span id="detail-loc"></span></span>
+          <span class="detail-meta-item">🕐 <span id="detail-dur"></span></span>
+          <span class="detail-meta-item">👥 Max <span id="detail-max"></span></span>
+          <span class="detail-meta-item">⭐ <span id="detail-rat"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="detail-body">
+    <div>
+      <div class="detail-section">
+        <h2>About This Trip</h2>
+        <p id="detail-desc"></p>
+      </div>
+      <div class="detail-section">
+        <h2>Trip Highlights</h2>
+        <div class="highlights-grid" id="detail-highlights"></div>
+      </div>
+      <div class="detail-section">
+        <h2>What's Included</h2>
+        <div id="detail-included" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+    <div>
+      <div class="booking-card">
+        <div class="booking-card-header">
+          <div class="booking-price" id="detail-price-display"></div>
+          <div class="booking-price-sub">per person</div>
+        </div>
+        <div class="booking-form">
+          <div>
+            <label style="font-size:13px;font-weight:500;color:#374151;display:block;margin-bottom:6px">📅 Travel Date</label>
+            <input type="date" id="book-date" min="" />
+          </div>
+          <div>
+            <label style="font-size:13px;font-weight:500;color:#374151;display:block;margin-bottom:6px">👥 Participants</label>
+            <div class="quantity-row">
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <div class="qty-display" id="qty-display">1</div>
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+          <div class="price-summary">
+            <div class="price-row"><span id="price-calc-label">$0 × 1</span><span id="price-calc"></span></div>
+            <div class="price-row total"><span>Total</span><span id="price-total"></span></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;border-radius:12px;font-size:15px"
+            onclick="bookTrip()">
+            Book This Trip
+          </button>
+          <p style="text-align:center;font-size:12px;color:#94a3b8;margin-top:-4px">Free cancellation up to 7 days before departure</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  LOGIN                                                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-login">
+  <div class="auth-layout">
+    <div class="auth-img">
+      <h2>The world is waiting<br>for you to explore it.</h2>
+      <p>Sign in to manage your bookings, save favourites, and plan your next adventure.</p>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p class="sub">Don't have an account? <a onclick="go('register')">Sign up free</a></p>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" value="user@voyageur.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="Your password" value="password" />
+        </div>
+        <button class="form-submit" onclick="doLogin()">Sign In</button>
+        <div class="demo-box">
+          <p>🧪 Demo Credentials</p>
+          <span>Admin: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4627222b2f280630293f27212333346825292b">[email&#160;protected]</a> / password</span>
+          <span>User:  <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="16636573645660796f77717363643875797b">[email&#160;protected]</a> / password</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  REGISTER                                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-register">
+  <div class="auth-layout">
+    <div class="auth-img" style="background-image:linear-gradient(135deg,rgba(6,13,26,.8) 0%,rgba(10,22,40,.6) 100%),url('https://images.unsplash.com/photo-1488085061387-422e29b40080?w=900&q=80')">
+      <h2>Begin your journey<br>of a lifetime today.</h2>
+      <p>Access 500+ curated destinations, save favourites, and manage all your bookings in one place.</p>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="sub">Already have an account? <a onclick="go('login')">Sign in</a></p>
+        <div class="form-group"><label>Full Name</label><input type="text" placeholder="Jane Doe" /></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="you@example.com" /></div>
+        <div class="form-group"><label>Phone (optional)</label><input type="tel" placeholder="+1 555 000 0000" /></div>
+        <div class="form-group"><label>Password</label><input type="password" placeholder="Min 8 characters" /></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" placeholder="Repeat your password" /></div>
+        <button class="form-submit" onclick="doRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  MY BOOKINGS                                               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-bookings">
+  <div style="background:var(--navy-900);padding:64px 0 40px;text-align:center">
+    <h1 style="font-size:42px;color:#fff;font-family:'Playfair Display',serif;font-weight:700">My Bookings</h1>
+    <p style="color:rgba(255,255,255,.55);margin-top:8px">Track and manage all your travel bookings.</p>
+  </div>
+  <div class="container" style="padding-top:32px">
+    <div class="booking-list" id="booking-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  FAVOURITES                                                -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-favorites">
+  <div style="background:var(--navy-900);padding:64px 0 40px;text-align:center">
+    <h1 style="font-size:42px;color:#fff;font-family:'Playfair Display',serif;font-weight:700">❤️ My Favourites</h1>
+    <p style="color:rgba(255,255,255,.55);margin-top:8px">Your saved trips, ready to book whenever you are.</p>
+  </div>
+  <div class="container" style="padding-top:32px">
+    <div class="trips-grid" id="fav-trips"></div>
+    <div id="fav-empty" style="display:none;text-align:center;padding:80px 0">
+      <p style="font-size:56px">🤍</p>
+      <h3 style="font-size:24px;color:var(--navy-900);margin:12px 0 8px">No saved trips yet</h3>
+      <p style="color:#64748b;margin-bottom:20px">Browse destinations and tap ❤️ to save your favourites.</p>
+      <button class="btn btn-primary" onclick="go('trips')">Explore Trips</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  CONTACT                                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-contact">
+  <div style="background:var(--navy-900);padding:64px 0 40px;text-align:center">
+    <h1 style="font-size:42px;color:#fff;font-family:'Playfair Display',serif;font-weight:700">Get in Touch</h1>
+    <p style="color:rgba(255,255,255,.55);margin-top:8px">Our travel experts are ready to help you plan the perfect journey.</p>
+  </div>
+  <section>
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info-card">
+          <div class="contact-info-item">
+            <div class="contact-info-icon">📍</div>
+            <div class="contact-info-text"><p>Address</p><p>123 Wanderlust Ave, Travel City, TC 10001</p></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon">📞</div>
+            <div class="contact-info-text"><p>Phone</p><p>+1 (555) 000-1234</p></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon">✉️</div>
+            <div class="contact-info-text"><p>Email</p><p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c6aea3aaaaa986b0a9bfa7a1a3b3b4e8a5a9ab">[email&#160;protected]</a></p></div>
+          </div>
+          <div style="background:var(--navy-900);border-radius:14px;padding:18px;margin-top:8px">
+            <p style="font-size:14px;font-weight:600;color:#fff;margin-bottom:10px">Office Hours</p>
+            <div style="font-size:13px;color:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between"><span>Mon – Fri</span><span>9:00 AM – 6:00 PM</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Saturday</span><span>10:00 AM – 4:00 PM</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Sunday</span><span>Closed</span></div>
+            </div>
+            <p style="color:var(--amber-400);font-size:12px;margin-top:12px">📞 Emergency support available 24/7</p>
+          </div>
+        </div>
+        <div class="contact-form-card">
+          <h2 style="font-size:24px;font-weight:700;color:var(--navy-900);margin-bottom:20px">Send Us a Message</h2>
+          <div class="form-row">
+            <div class="form-group"><label>Name</label><input type="text" placeholder="Your full name" /></div>
+            <div class="form-group"><label>Email</label><input type="email" placeholder="you@example.com" /></div>
+          </div>
+          <div class="form-group"><label>Subject</label><input type="text" placeholder="How can we help?" /></div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea rows="5" style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--navy-200);font-size:14px;font-family:inherit;resize:none;outline:none" placeholder="Tell us about your dream trip…"></textarea>
+          </div>
+          <button class="form-submit" onclick="sendMessage()">✈️  Send Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  ABOUT                                                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-about">
+  <div style="min-height:380px;background:linear-gradient(135deg,rgba(6,13,26,.85) 0%,rgba(10,22,40,.7) 100%),url('https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1400&q=80') center/cover;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 24px 60px">
+    <div>
+      <span style="display:inline-block;background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.3);color:var(--amber-400);font-size:13px;padding:6px 18px;border-radius:100px;margin-bottom:20px">Our Story</span>
+      <h1 style="font-size:clamp(36px,5vw,58px);color:#fff;font-weight:700;max-width:700px">We Believe Travel Changes Everything</h1>
+    </div>
+  </div>
+  <section style="background:var(--navy-900);padding:32px 0">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center">
+        <div><p style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--amber-400)">15+</p><p style="color:rgba(255,255,255,.5);font-size:13px">Years Experience</p></div>
+        <div><p style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--amber-400)">500+</p><p style="color:rgba(255,255,255,.5);font-size:13px">Destinations</p></div>
+        <div><p style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--amber-400)">15K+</p><p style="color:rgba(255,255,255,.5);font-size:13px">Happy Travellers</p></div>
+        <div><p style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--amber-400)">98%</p><p style="color:rgba(255,255,255,.5);font-size:13px">Satisfaction Rate</p></div>
+      </div>
+    </div>
+  </section>
+  <section style="background:#fff">
+    <div class="container">
+      <h2 class="section-title" style="text-align:center;margin-bottom:12px">More Than a Travel Agency</h2>
+      <p style="text-align:center;color:#64748b;max-width:640px;margin:0 auto 40px;line-height:1.75">Since 2009, we've been quietly crafting journeys that go deeper than the typical tourist route. We're not interested in ticking boxes — we're interested in creating the moments that define a life.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px">
+        <div style="background:var(--cream);border:1px solid var(--navy-100);border-radius:18px;padding:22px">
+          <div style="font-size:28px;margin-bottom:12px">🌍</div>
+          <h3 style="font-size:16px;font-weight:700;color:var(--navy-900);margin-bottom:6px">Authentic Experiences</h3>
+          <p style="font-size:13px;color:#64748b;line-height:1.6">We go beyond tourist traps to connect you with real culture and real people.</p>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--navy-100);border-radius:18px;padding:22px">
+          <div style="font-size:28px;margin-bottom:12px">♻️</div>
+          <h3 style="font-size:16px;font-weight:700;color:var(--navy-900);margin-bottom:6px">Responsible Travel</h3>
+          <p style="font-size:13px;color:#64748b;line-height:1.6">We partner only with operators who share our commitment to sustainability.</p>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--navy-100);border-radius:18px;padding:22px">
+          <div style="font-size:28px;margin-bottom:12px">🛡️</div>
+          <h3 style="font-size:16px;font-weight:700;color:var(--navy-900);margin-bottom:6px">Your Safety First</h3>
+          <p style="font-size:13px;color:#64748b;line-height:1.6">24/7 emergency support and thoroughly vetted guides on every trip.</p>
+        </div>
+        <div style="background:var(--cream);border:1px solid var(--navy-100);border-radius:18px;padding:22px">
+          <div style="font-size:28px;margin-bottom:12px">🏆</div>
+          <h3 style="font-size:16px;font-weight:700;color:var(--navy-900);margin-bottom:6px">Expert Curation</h3>
+          <p style="font-size:13px;color:#64748b;line-height:1.6">Every destination personally scouted by our team. No algorithms — just expertise.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  PROFILE                                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-profile">
+  <div style="background:var(--navy-900);padding:64px 0 40px;text-align:center">
+    <h1 style="font-size:42px;color:#fff;font-family:'Playfair Display',serif;font-weight:700">My Profile</h1>
+    <p style="color:rgba(255,255,255,.55);margin-top:8px">Manage your personal information and preferences.</p>
+  </div>
+  <div class="container" style="padding-top:32px;padding-bottom:48px">
+    <div class="profile-grid">
+      <div class="profile-sidebar">
+        <div class="profile-avatar-card">
+          <div class="big-avatar" id="profile-avatar-initial">J</div>
+          <div class="profile-name" id="profile-name-display">Jane Doe</div>
+          <div class="profile-email" id="profile-email-display"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="27525442556751485e46404252550944484a">[email&#160;protected]</a></div>
+          <span class="role-badge" id="profile-role-badge">user</span>
+        </div>
+        <div style="background:#fff;border-radius:16px;border:1px solid var(--navy-100);padding:14px;box-shadow:var(--shadow)">
+          <p style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;padding:0 8px;margin-bottom:6px">Quick Links</p>
+          <div onclick="go('bookings')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--navy-700);font-size:14px;font-weight:500;transition:background .15s" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background=''">📅 My Bookings</div>
+          <div onclick="go('favorites')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--navy-700);font-size:14px;font-weight:500;transition:background .15s" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background=''">❤️ Favourites</div>
+          <div onclick="go('trips')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;color:var(--navy-700);font-size:14px;font-weight:500;transition:background .15s" onmouseover="this.style.background='#fffbeb'" onmouseout="this.style.background=''">🗺️ Explore Trips</div>
+        </div>
+      </div>
+      <div class="profile-form-card">
+        <h2 style="font-size:22px;font-weight:700;color:var(--navy-900);margin-bottom:22px">Personal Information</h2>
+        <div class="form-group"><label>Full Name</label><input type="text" id="pf-name" value="Jane Doe" /></div>
+        <div class="form-group"><label>Email Address <span style="color:#94a3b8;font-weight:400">(cannot be changed)</span></label>
+          <input type="email" id="pf-email" value="user@voyageur.com" readonly style="background:#f8fafc;color:#94a3b8;cursor:not-allowed" /></div>
+        <div class="form-group"><label>Phone Number <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+          <input type="tel" id="pf-phone" placeholder="+1 555 000 0000" /></div>
+        <div style="background:var(--navy-50);border:1px solid var(--navy-100);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:var(--navy-600)">
+          📅 Member since <strong>January 2024</strong>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="saveProfile()" style="padding:12px 28px;font-size:14px;border-radius:12px">💾  Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  ADMIN DASHBOARD                                           -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="p-admin">
+  <div class="admin-layout">
+    <div class="sidebar">
+      <div style="padding:16px 20px 24px;border-bottom:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:32px;height:32px;background:var(--amber-500);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">🧭</div>
+          <div><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:#fff">Voyageur</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4)">Admin Panel</div></div>
+        </div>
+      </div>
+      <div id="sidebar-nav" style="padding:12px 0;flex:1">
+        <div class="sidebar-item active" onclick="showAdminTab('dashboard')"><span class="icon">📊</span>Dashboard</div>
+        <div class="sidebar-item" onclick="showAdminTab('trips')"><span class="icon">🗺️</span>Trips</div>
+        <div class="sidebar-item" onclick="showAdminTab('bookings')"><span class="icon">📅</span>Bookings</div>
+        <div class="sidebar-item" onclick="showAdminTab('users')"><span class="icon">👥</span>Users</div>
+        <div class="sidebar-item" onclick="showAdminTab('messages')"><span class="icon">✉️</span>Messages</div>
+      </div>
+      <div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)">
+        <div onclick="doLogout()" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:rgba(255,100,100,.7);font-size:14px;transition:background .2s" onmouseover="this.style.background='rgba(255,50,50,.08)'" onmouseout="this.style.background=''">🚪 Logout</div>
+      </div>
+    </div>
+    <div class="admin-content">
+      <!-- Dashboard tab -->
+      <div id="admin-dashboard">
+        <h1 style="font-size:28px;font-weight:700;color:var(--navy-900);margin-bottom:4px">Dashboard</h1>
+        <p style="color:#64748b;font-size:14px;margin-bottom:24px">Welcome back, Admin</p>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon" style="background:#dcfce7">💰</div><div class="stat-value">$284K</div><div class="stat-label">Total Revenue</div><div class="stat-change">↑ 12% this month</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#dbeafe">📅</div><div class="stat-value">1,248</div><div class="stat-label">Total Bookings</div><div class="stat-change">↑ 8% this month</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#ede9fe">👥</div><div class="stat-value">892</div><div class="stat-label">Total Users</div><div class="stat-change">↑ 23% this month</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#fef9c3">🗺️</div><div class="stat-value">48</div><div class="stat-label">Active Trips</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#ffedd5">⏳</div><div class="stat-value">23</div><div class="stat-label">Pending Bookings</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:#fee2e2">✉️</div><div class="stat-value">7</div><div class="stat-label">Unread Messages</div></div>
+        </div>
+        <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.06)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+            <h2 style="font-size:18px;font-weight:700;color:var(--navy-900)">Recent Bookings</h2>
+            <span style="font-size:13px;color:var(--amber-600);cursor:pointer;font-weight:600" onclick="showAdminTab('bookings')">View all →</span>
+          </div>
+          <div class="admin-table-wrap">
+            <table>
+              <thead><tr><th>Reference</th><th>Guest</th><th>Trip</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody id="recent-bookings-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- Trips tab -->
+      <div id="admin-trips" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div><h1 style="font-size:28px;font-weight:700;color:var(--navy-900)">Trips</h1><p style="color:#64748b;font-size:14px">Manage your trip catalogue</p></div>
+          <button class="btn btn-primary" onclick="toast('Trip creation form would open here','success')">+ Add New Trip</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th>Trip</th><th>Country</th><th>Price</th><th>Duration</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-trips-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Bookings tab -->
+      <div id="admin-bookings-tab" style="display:none">
+        <h1 style="font-size:28px;font-weight:700;color:var(--navy-900);margin-bottom:4px">Bookings</h1>
+        <p style="color:#64748b;font-size:14px;margin-bottom:24px">All customer bookings</p>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th>Ref</th><th>Guest</th><th>Trip</th><th>Date</th><th>Participants</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody id="admin-bookings-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Users tab -->
+      <div id="admin-users-tab" style="display:none">
+        <h1 style="font-size:28px;font-weight:700;color:var(--navy-900);margin-bottom:4px">Users</h1>
+        <p style="color:#64748b;font-size:14px;margin-bottom:24px">Registered users</p>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Email</th><th>Bookings</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="admin-users-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Messages tab -->
+      <div id="admin-messages-tab" style="display:none">
+        <h1 style="font-size:28px;font-weight:700;color:var(--navy-900);margin-bottom:4px">Messages</h1>
+        <p style="color:#64748b;font-size:14px;margin-bottom:24px">Contact form submissions</p>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th></th><th>From</th><th>Subject</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="admin-messages-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  FOOTER                                                     -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<footer id="main-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+          <div style="width:32px;height:32px;background:var(--amber-500);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">🧭</div>
+          <span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700">Voyageur</span>
+        </div>
+        <p>Crafting extraordinary journeys for curious souls. Every trip is a story waiting to be written.</p>
+      </div>
+      <div class="footer-col"><h4>Destinations</h4><a>Machu Picchu, Peru</a><a>Santorini, Greece</a><a>Tokyo, Japan</a><a>Serengeti, Tanzania</a><a>Patagonia, Chile</a></div>
+      <div class="footer-col"><h4>Company</h4><a onclick="go('about')">About Us</a><a onclick="go('trips')">Our Trips</a><a onclick="go('contact')">Contact</a><a>Privacy Policy</a></div>
+      <div class="footer-col"><h4>Contact</h4><p>📍 123 Wanderlust Ave</p><p style="margin-top:6px">📞 +1 (555) 000-1234</p><p style="margin-top:6px">✉️ <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ea828f868685aa9c85938b8d8f9f98c4898587">[email&#160;protected]</a></p></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 Voyageur. All rights reserved.</span>
+      <span>Made with ♥ for wanderers everywhere</span>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══ DATA ═══════════════════════════════════════════════════════
+const TRIPS = [
+  { id:1, slug:'machu-picchu', title:'Machu Picchu Adventure', country:'Peru', city:'Cusco', price:2499, days:8, max:16, cat:'Adventure', diff:'Moderate', rating:4.9, reviews:312, featured:true, img:'https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=600&q=80', desc:'Trek through the ancient Inca Trail to reach the mystical citadel of Machu Picchu. Experience breathtaking mountain scenery, cloud forests, and centuries of history.', highlights:['Guided Inca Trail trek','Machu Picchu sunrise','Sacred Valley tour','Traditional Peruvian cuisine','Expert local guides'], included:['Professional guide','Hotel accommodation','Breakfast & dinner','Train tickets','Entrance fees'] },
+  { id:2, slug:'santorini', title:'Santorini Island Escape', country:'Greece', city:'Santorini', price:1899, days:6, max:20, cat:'Beach', diff:'Easy', rating:4.8, reviews:428, featured:true, img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80', desc:'Drift through the iconic blue-domed churches and whitewashed villages of Santorini. Watch legendary sunsets from Oia, sail around the volcanic caldera.', highlights:['Oia sunset experience','Caldera boat cruise','Wine tasting','Akrotiri ruins','Private beach access'], included:['Boutique hotel','Daily breakfast','Caldera cruise','Wine tasting session','Airport transfers'] },
+  { id:3, slug:'tokyo', title:'Tokyo Cultural Immersion', country:'Japan', city:'Tokyo', price:3299, days:10, max:14, cat:'Cultural', diff:'Easy', rating:4.9, reviews:256, featured:true, img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80', desc:'Dive deep into the captivating contrasts of Tokyo — from ancient temples and serene gardens to neon-lit districts and world-renowned cuisine.', highlights:['Tea ceremony experience','Tsukiji market tour','Shibuya & Shinjuku','Nikko day trip','Sushi masterclass'], included:['Hotel accommodation','Daily breakfast','Train passes','Cooking class','Local guide'] },
+  { id:4, slug:'serengeti', title:'Serengeti Safari Odyssey', country:'Tanzania', city:'Arusha', price:4899, days:9, max:10, cat:'Wildlife', diff:'Easy', rating:5.0, reviews:189, featured:true, img:'https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80', desc:'Witness the breathtaking spectacle of the Great Migration across the endless plains of the Serengeti. Track the Big Five with expert guides.', highlights:['Great Migration sightings','Big Five game drives','Luxury tented camp','Ngorongoro Crater','Hot air balloon safari'], included:['Luxury tented camp','All meals','Game drives','Balloon safari','Airport transfers'] },
+  { id:5, slug:'iceland', title:'Iceland Northern Lights', country:'Iceland', city:'Reykjavik', price:3199, days:7, max:16, cat:'Adventure', diff:'Easy', rating:4.8, reviews:341, featured:true, img:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=80', desc:'Chase the ethereal Northern Lights across Iceland\'s otherworldly landscapes. Soak in geothermal pools, explore ice caves, cascade waterfalls.', highlights:['Northern Lights hunt','Blue Lagoon','Golden Circle','Ice cave exploration','Whale watching'], included:['Hotel accommodation','Daily breakfast','Blue Lagoon entry','Northern Lights tour','Golden Circle tour'] },
+  { id:6, slug:'bali', title:'Bali Spiritual Journey', country:'Indonesia', city:'Ubud', price:1699, days:9, max:14, cat:'Wellness', diff:'Easy', rating:4.8, reviews:387, featured:false, img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80', desc:'Discover the soul of Bali through its sacred temples, lush rice terraces, and vibrant ceremonies. Learn traditional Balinese cooking, practice yoga.', highlights:['Temple ceremonies','Ubud rice terraces','Cooking class','Yoga retreat','Tanah Lot sunset'], included:['Villa accommodation','Daily breakfast','Yoga classes','Cooking class','Temple tours'] },
+  { id:7, slug:'amalfi', title:'Amalfi Coast Drive', country:'Italy', city:'Amalfi', price:2199, days:7, max:18, cat:'Cultural', diff:'Easy', rating:4.7, reviews:203, featured:false, img:'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=600&q=80', desc:'Wind along the dramatic clifftop roads of the Amalfi Coast, stopping in Positano, Ravello, and the stunning town of Amalfi itself.', highlights:['Positano village','Ravello gardens','Pompeii ruins','Limoncello tasting','Private boat tour'], included:['Boutique hotel','Daily breakfast','Boat tour','Wine & food tasting','Guided tours'] },
+  { id:8, slug:'patagonia', title:'Patagonia Wilderness Trek', country:'Chile', city:'Puerto Natales', price:3799, days:11, max:12, cat:'Adventure', diff:'Hard', rating:4.9, reviews:145, featured:false, img:'https://images.unsplash.com/photo-1519113464394-f231aee34bec?w=600&q=80', desc:'Trek through the dramatic landscapes of Torres del Paine, where granite spires pierce the sky and glaciers calve into turquoise lakes.', highlights:['Torres del Paine W Trek','Grey Glacier','Perito Moreno','Wildlife spotting','Estancia experience'], included:['Hostel & refugio','All meals during trek','Park entrance fees','Expert guide','Equipment rental'] },
+]
+
+const DEMO_BOOKINGS = [
+  { id:1, ref:'VYG-ABC12345', trip:TRIPS[0], date:'2024-08-15', pax:2, total:4998, status:'confirmed' },
+  { id:2, ref:'VYG-XYZ67890', trip:TRIPS[1], date:'2024-09-22', pax:1, total:1899, status:'pending'   },
+  { id:3, ref:'VYG-QRS11111', trip:TRIPS[4], date:'2024-12-03', pax:3, total:9597, status:'confirmed' },
+]
+
+const DEMO_USERS = [
+  { name:'Jane Doe',    email:'jane@example.com',  bookings:3, joined:'Jan 12, 2024' },
+  { name:'Tom Walker',  email:'tom@example.com',   bookings:1, joined:'Feb 5, 2024'  },
+  { name:'Sofia Reyes', email:'sofia@example.com', bookings:5, joined:'Mar 18, 2024' },
+  { name:'Liam Park',   email:'liam@example.com',  bookings:2, joined:'Apr 2, 2024'  },
+]
+
+const DEMO_MSGS = [
+  { read:false, from:'Maria Garcia',  email:'maria@example.com', subject:'Custom tour to South America', date:'Jun 18, 2024' },
+  { read:true,  from:'Ahmed Khalil',  email:'ahmed@example.com', subject:'Group booking — 12 people Bali', date:'Jun 15, 2024' },
+  { read:false, from:'Yuki Tanaka',   email:'yuki@example.com',  subject:'Accessibility requirements',   date:'Jun 12, 2024' },
+]
+
+// ══ STATE ═══════════════════════════════════════════════════════
+let currentPage  = 'home'
+let loggedIn     = false
+let isAdmin      = false
+let currentUser  = null
+let favorites    = new Set()
+let currentTrip  = null
+let qty          = 1
+
+// ══ ROUTING ══════════════════════════════════════════════════════
+function go(page, tripSlug) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'))
+
+  const pageMap = { home:'p-home', trips:'p-trips', detail:'p-detail', login:'p-login',
+    register:'p-register', bookings:'p-bookings', favorites:'p-favorites',
+    contact:'p-contact', about:'p-about', profile:'p-profile', admin:'p-admin' }
+
+  const el = document.getElementById(pageMap[page])
+  if(el) el.classList.add('active')
+
+  const nl = document.getElementById(`nl-${page}`)
+  if(nl) nl.classList.add('active')
+
+  const footer = document.getElementById('main-footer')
+  footer.style.display = (page === 'admin') ? 'none' : 'block'
+
+  if(page === 'detail' && tripSlug) openDetail(tripSlug)
+  if(page === 'trips') renderTrips()
+  if(page === 'bookings') renderBookings()
+  if(page === 'favorites') renderFavorites()
+  if(page === 'admin' && !loggedIn) { go('login'); return }
+
+  window.scrollTo({ top:0, behavior:'smooth' })
+  currentPage = page
+}
+
+// ══ TOAST ════════════════════════════════════════════════════════
+function toast(msg, type='success') {
+  const el = document.getElementById('toast')
+  el.textContent = (type==='success'? '✅ ' : '❌ ') + msg
+  el.style.borderLeftColor = type==='success' ? 'var(--amber-500)' : '#ef4444'
+  el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 3200)
+}
+
+// ══ AUTH ═════════════════════════════════════════════════════════
+function doLogin() {
+  const email = document.getElementById('login-email').value
+  const pass  = document.getElementById('login-pass').value
+  if(!email || !pass) { toast('Please fill in all fields', 'error'); return }
+
+  loggedIn = true
+  isAdmin  = email.includes('admin')
+  currentUser = { name: isAdmin ? 'Admin User' : 'Jane Doe', email, role: isAdmin ? 'admin' : 'user' }
+
+  updateNav()
+  toast(`Welcome back, ${currentUser.name.split(' ')[0]}! ✈️`)
+  setTimeout(() => go(isAdmin ? 'admin' : 'home'), 400)
+}
+
+function doRegister() {
+  loggedIn = true; isAdmin = false
+  currentUser = { name:'New Traveller', email:'new@example.com', role:'user' }
+  updateNav()
+  toast('Account created! Welcome to Voyageur ✈️')
+  setTimeout(() => go('home'), 400)
+}
+
+function doLogout() {
+  loggedIn = false; isAdmin = false; currentUser = null
+  favorites.clear()
+  updateNav()
+  toast('Logged out successfully')
+  go('home')
+}
+
+function updateNav() {
+  const btns = document.getElementById('nav-btns')
+  if(loggedIn && currentUser) {
+    btns.innerHTML = `
+      <span style="cursor:pointer;color:rgba(255,255,255,.7);font-size:20px" onclick="go('favorites')" title="Favourites">🤍</span>
+      <span style="cursor:pointer;color:rgba(255,255,255,.7);font-size:20px;margin:0 4px" onclick="go('bookings')" title="Bookings">📅</span>
+      <div class="user-chip" onclick="go('${isAdmin?'admin':'profile'}')">
+        <div class="avatar">${currentUser.name[0]}</div>
+        <span>${currentUser.name.split(' ')[0]}</span>
+      </div>
+    `
+    if(isAdmin) {
+      populateAdminTables()
+    }
+    // update profile page
+    document.getElementById('profile-avatar-initial').textContent = currentUser.name[0]
+    document.getElementById('profile-name-display').textContent   = currentUser.name
+    document.getElementById('profile-email-display').textContent  = currentUser.email
+    document.getElementById('profile-role-badge').textContent     = currentUser.role
+    document.getElementById('pf-name').value  = currentUser.name
+    document.getElementById('pf-email').value = currentUser.email
+  } else {
+    btns.innerHTML = `
+      <button class="btn btn-ghost" onclick="go('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="go('register')">Get Started</button>
+    `
+  }
+}
+
+// ══ TRIPS ════════════════════════════════════════════════════════
+function renderCard(trip, container, showFav=true) {
+  const isFav = favorites.has(trip.id)
+  const div = document.createElement('div')
+  div.className = 'trip-card'
+  div.innerHTML = `
+    <div class="trip-img">
+      <img src="${trip.img}" alt="${trip.title}" loading="lazy" />
+      <div class="trip-img-overlay"></div>
+      <span class="cat-badge">${trip.cat}</span>
+      ${showFav ? `<button class="fav-btn${isFav?' active':''}" onclick="toggleFav(event,${trip.id})">${isFav?'❤️':'🤍'}</button>` : ''}
+    </div>
+    <div class="trip-body">
+      <div class="trip-loc">${trip.city}, ${trip.country}</div>
+      <div class="trip-title">${trip.title}</div>
+      <div class="trip-meta">
+        <span>🕐 ${trip.days} days</span>
+        <span>👥 Max ${trip.max}</span>
+        <span>⭐ ${trip.rating} (${trip.reviews})</span>
+      </div>
+      <div class="trip-footer">
+        <div>
+          <div class="trip-price-label">From</div>
+          <div class="trip-price">$${trip.price.toLocaleString()}</div>
+          <div class="trip-price-label">per person</div>
+        </div>
+        <button class="trip-cta" onclick="go('detail','${trip.slug}')">View Trip →</button>
+      </div>
+    </div>
+  `
+  document.getElementById(container).appendChild(div)
+}
+
+function renderHomeTrips() {
+  const c = document.getElementById('home-trips')
+  c.innerHTML = ''
+  TRIPS.filter(t => t.featured).slice(0,6).forEach(t => renderCard(t, 'home-trips'))
+}
+
+function renderTrips() {
+  const search = (document.getElementById('trip-search')?.value||'').toLowerCase()
+  const cat    = document.getElementById('cat-filter')?.value || ''
+  const sort   = document.getElementById('sort-filter')?.value || 'newest'
+
+  let filtered = TRIPS.filter(t =>
+    (!search || t.title.toLowerCase().includes(search) || t.country.toLowerCase().includes(search)) &&
+    (!cat    || t.cat === cat)
+  )
+  if(sort === 'price-asc')  filtered.sort((a,b) => a.price - b.price)
+  if(sort === 'price-desc') filtered.sort((a,b) => b.price - a.price)
+  if(sort === 'rating')     filtered.sort((a,b) => b.rating - a.rating)
+
+  document.getElementById('all-trips').innerHTML = ''
+  filtered.forEach(t => renderCard(t,'all-trips'))
+  document.getElementById('trips-count').textContent = `Showing ${filtered.length} of ${TRIPS.length} trips`
+}
+
+function filterTrips() { renderTrips() }
+
+function doSearch() {
+  const q = document.getElementById('hero-search')?.value || ''
+  go('trips')
+  setTimeout(() => {
+    const el = document.getElementById('trip-search')
+    if(el) { el.value = q; filterTrips() }
+  }, 100)
+}
+
+// ══ DETAIL ═══════════════════════════════════════════════════════
+function openDetail(slug) {
+  const trip = TRIPS.find(t => t.slug === slug)
+  if(!trip) return
+  currentTrip = trip; qty = 1
+
+  document.getElementById('detail-img').src         = trip.img
+  document.getElementById('detail-cat').textContent  = trip.cat
+  document.getElementById('detail-diff').textContent = trip.diff
+  document.getElementById('detail-title').textContent = trip.title
+  document.getElementById('detail-loc').textContent  = `${trip.city}, ${trip.country}`
+  document.getElementById('detail-dur').textContent  = `${trip.days} days`
+  document.getElementById('detail-max').textContent  = trip.max
+  document.getElementById('detail-rat').textContent  = `${trip.rating} (${trip.reviews} reviews)`
+  document.getElementById('detail-desc').textContent = trip.desc
+  document.getElementById('detail-price-display').textContent = `$${trip.price.toLocaleString()}`
+
+  const hl = document.getElementById('detail-highlights')
+  hl.innerHTML = trip.highlights.map(h =>
+    `<div class="highlight-item"><div class="highlight-check">✓</div><span>${h}</span></div>`
+  ).join('')
+
+  const inc = document.getElementById('detail-included')
+  inc.innerHTML = trip.included.map(i =>
+    `<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#374151">
+      <div style="width:20px;height:20px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#15803d;flex-shrink:0">✓</div>${i}</div>`
+  ).join('')
+
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1)
+  document.getElementById('book-date').min   = tomorrow.toISOString().split('T')[0]
+  document.getElementById('book-date').value = ''
+  updatePriceCalc()
+}
+
+function changeQty(delta) {
+  qty = Math.max(1, Math.min(currentTrip?.max||20, qty + delta))
+  document.getElementById('qty-display').textContent = qty
+  updatePriceCalc()
+}
+
+function updatePriceCalc() {
+  if(!currentTrip) return
+  const total = currentTrip.price * qty
+  document.getElementById('price-calc-label').textContent = `$${currentTrip.price.toLocaleString()} × ${qty}`
+  document.getElementById('price-calc').textContent       = `$${total.toLocaleString()}`
+  document.getElementById('price-total').textContent      = `$${total.toLocaleString()}`
+}
+
+function bookTrip() {
+  if(!loggedIn) { go('login'); return }
+  const date = document.getElementById('book-date').value
+  if(!date) { toast('Please select a travel date', 'error'); return }
+  toast(`Booking confirmed! ✈️ Ref: VYG-${Math.random().toString(36).substr(2,8).toUpperCase()}`)
+  setTimeout(() => go('bookings'), 800)
+}
+
+// ══ FAVOURITES ════════════════════════════════════════════════════
+function toggleFav(e, id) {
+  e.stopPropagation(); e.preventDefault()
+  if(!loggedIn) { toast('Please log in to save favourites', 'error'); return }
+  if(favorites.has(id)) { favorites.delete(id); toast('Removed from favourites') }
+  else                  { favorites.add(id);    toast('Added to favourites ❤️')  }
+  renderHomeTrips(); if(currentPage==='trips') renderTrips()
+}
+
+function renderFavorites() {
+  const c   = document.getElementById('fav-trips')
+  const emp = document.getElementById('fav-empty')
+  c.innerHTML = ''
+  const favTrips = TRIPS.filter(t => favorites.has(t.id))
+  if(favTrips.length === 0) { c.style.display='none'; emp.style.display='block' }
+  else                      { c.style.display='grid'; emp.style.display='none'; favTrips.forEach(t => renderCard(t,'fav-trips')) }
+}
+
+// ══ BOOKINGS ══════════════════════════════════════════════════════
+function renderBookings() {
+  const c = document.getElementById('booking-list')
+  c.innerHTML = ''
+  const statusClass = { confirmed:'status-confirmed', pending:'status-pending', cancelled:'status-cancelled', completed:'status-completed' }
+  DEMO_BOOKINGS.forEach(b => {
+    const d = document.createElement('div')
+    d.className = 'booking-item'
+    d.innerHTML = `
+      <div class="booking-thumb"><img src="${b.trip.img}" alt="${b.trip.title}" /></div>
+      <div class="booking-info">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div><div class="booking-title">${b.trip.title}</div><div class="booking-ref">Ref: ${b.ref}</div></div>
+          <span class="status-pill ${statusClass[b.status]}">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span>
+        </div>
+        <div class="booking-details">
+          <span class="booking-detail">📅 ${b.date}</span>
+          <span class="booking-detail">👥 ${b.pax} traveller${b.pax>1?'s':''}</span>
+          <span class="booking-detail">📍 ${b.trip.country}</span>
+        </div>
+        <div class="booking-footer">
+          <div><div style="font-size:11px;color:#94a3b8">Total paid</div>
+            <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--navy-900)">$${b.total.toLocaleString()}</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" style="padding:7px 14px;font-size:13px;border-radius:100px" onclick="go('detail','${b.trip.slug}')">View Trip</button>
+            ${['pending','confirmed'].includes(b.status) ? `<button style="padding:7px 14px;font-size:13px;border-radius:100px;border:1.5px solid #fca5a5;color:#dc2626;background:transparent;cursor:pointer" onclick="toast('Booking cancelled')">Cancel</button>` : ''}
+          </div>
+        </div>
+      </div>`
+    c.appendChild(d)
+  })
+}
+
+// ══ CONTACT ═══════════════════════════════════════════════════════
+function sendMessage() { toast('Your message has been sent! We\'ll reply within 24 hours.') }
+
+// ══ PROFILE ═══════════════════════════════════════════════════════
+function saveProfile() { toast('Profile updated successfully!') }
+
+// ══ ADMIN ════════════════════════════════════════════════════════
+function showAdminTab(tab) {
+  ['dashboard','trips','bookings-tab','users-tab','messages-tab'].forEach(t => {
+    const el = document.getElementById(`admin-${t}`)
+    if(el) el.style.display = 'none'
+  })
+  const target = document.getElementById(`admin-${tab === 'bookings' ? 'bookings-tab' : tab === 'users' ? 'users-tab' : tab === 'messages' ? 'messages-tab' : tab}`)
+  if(target) target.style.display = 'block'
+
+  document.querySelectorAll('.sidebar-item').forEach((el,i) => {
+    el.classList.toggle('active', ['dashboard','trips','bookings','users','messages'][i] === tab)
+  })
+}
+
+function populateAdminTables() {
+  // Recent bookings
+  const rb = document.getElementById('recent-bookings-table')
+  if(rb) rb.innerHTML = DEMO_BOOKINGS.map(b => `
+    <tr><td style="font-family:monospace;font-size:12px;color:#94a3b8">${b.ref}</td>
+    <td style="font-weight:600">Jane Doe</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.trip.title}</td>
+    <td>${b.date}</td><td style="font-weight:700">$${b.total.toLocaleString()}</td>
+    <td><span class="status-pill status-${b.status}">${b.status}</span></td></tr>`).join('')
+
+  // Trips
+  const at = document.getElementById('admin-trips-table')
+  if(at) at.innerHTML = TRIPS.slice(0,6).map(t => `
+    <tr><td><div style="display:flex;align-items:center;gap:10px">
+      <img src="${t.img}" style="width:44px;height:36px;border-radius:8px;object-fit:cover" />
+      <span style="font-weight:600;font-size:13px">${t.title}</span></div></td>
+    <td>${t.country}</td><td style="font-weight:700">$${t.price.toLocaleString()}</td>
+    <td>${t.days}d</td><td><span class="status-pill" style="background:#f0f4fb;color:var(--navy-700)">${t.cat}</span></td>
+    <td><span class="status-pill status-confirmed">Active</span></td>
+    <td><button class="action-btn edit" onclick="toast('Edit form opening…')">✏️</button>
+        <button class="action-btn delete" onclick="toast('Trip deleted','error')">🗑️</button></td></tr>`).join('')
+
+  // Bookings
+  const ab = document.getElementById('admin-bookings-table')
+  if(ab) ab.innerHTML = DEMO_BOOKINGS.map(b => `
+    <tr><td style="font-family:monospace;font-size:12px;color:#94a3b8">${b.ref}</td>
+    <td><div style="font-weight:600">Jane Doe</div><div style="font-size:12px;color:#94a3b8">jane@example.com</div></td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.trip.title}</td>
+    <td>${b.date}</td><td style="text-align:center">${b.pax}</td>
+    <td style="font-weight:700">$${b.total.toLocaleString()}</td>
+    <td><span class="status-pill status-${b.status}">${b.status}</span></td>
+    <td><select style="font-size:12px;border:1px solid #e2e8f0;border-radius:6px;padding:4px 6px" onchange="toast('Status updated')">
+      <option ${b.status==='pending'?'selected':''}>pending</option>
+      <option ${b.status==='confirmed'?'selected':''}>confirmed</option>
+      <option>cancelled</option><option>completed</option></select></td></tr>`).join('')
+
+  // Users
+  const au = document.getElementById('admin-users-table')
+  if(au) au.innerHTML = DEMO_USERS.map(u => `
+    <tr><td><div style="display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;background:var(--navy-900);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--amber-400);font-weight:700;font-size:14px">${u.name[0]}</div>
+      <span style="font-weight:600">${u.name}</span></div></td>
+    <td>${u.email}</td><td style="text-align:center;font-weight:700">${u.bookings}</td>
+    <td>${u.joined}</td>
+    <td><button class="action-btn delete" onclick="toast('User deleted','error')">🗑️</button></td></tr>`).join('')
+
+  // Messages
+  const am = document.getElementById('admin-messages-table')
+  if(am) am.innerHTML = DEMO_MSGS.map(m => `
+    <tr style="${!m.read?'background:#fffbeb':''}">
+    <td>${m.read ? '📭' : '📬'}</td>
+    <td><div style="font-weight:${m.read?'500':'700'}">${m.from}</div><div style="font-size:12px;color:#94a3b8">${m.email}</div></td>
+    <td style="font-weight:${m.read?'4

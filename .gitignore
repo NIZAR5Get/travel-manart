@@ -1,0 +1,40 @@
+# .gitignore — place this file at the root voyageur/ directory
+
+# ── OS & Editors ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ── Frontend ──────────────────────────────────────────────────
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+
+# ── Backend ───────────────────────────────────────────────────
+backend/vendor/
+backend/.env
+backend/storage/logs/*.log
+backend/storage/framework/views/
+backend/storage/app/public/
+backend/bootstrap/cache/*.php
+backend/.phpunit.cache/
+
+# ── Docker ────────────────────────────────────────────────────
+docker/data/
+
+# ── Misc ──────────────────────────────────────────────────────
+*.log
+*.zip
+*.tar.gz
+
+# Local browser exports
+frontend/public/Your first chat with Claude - Claude.html
+frontend/public/Your first chat with Claude - Claude_files/

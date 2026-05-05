@@ -1,0 +1,652 @@
+FICHE COMPLETE DU PROJET - MANARAT / VOYAGEUR TRAVEL AGENCY
+============================================================
+
+1. Presentation generale
+------------------------
+Ce projet est une application web complete pour une agence de voyage.
+Elle permet aux visiteurs de consulter des voyages, rechercher des destinations,
+voir les details d'une offre, contacter l'agence, creer un compte, reserver un
+voyage, gerer ses favoris et suivre ses reservations.
+
+Le projet contient deux grandes parties :
+- Frontend : application React avec Vite, TailwindCSS, Framer Motion, i18next,
+  React Router, Axios et React Hot Toast.
+- Backend : API Laravel avec Laravel Sanctum pour l'authentification, MySQL pour
+  la base de donnees, migrations, seeders, tests et middleware admin.
+
+Le nom utilise dans le code est souvent "Voyageur", mais l'interface affiche
+aussi la marque "Manarat".
+
+
+2. Structure du projet
+----------------------
+Racine du projet :
+- README.md : documentation generale du projet.
+- DEPLOYMENT.md : instructions de deploiement.
+- docker-compose.yml : configuration Docker.
+- Makefile : commandes utiles pour lancer/gerer le projet.
+- DEMO_PREVIEW.html : preview statique.
+
+Dossier frontend :
+- frontend/src/pages : pages principales de l'application.
+- frontend/src/components : composants reutilisables.
+- frontend/src/api : configuration Axios et services API.
+- frontend/src/context : contextes globaux AuthContext et AppContext.
+- frontend/src/i18n : traduction anglais/arabe.
+- frontend/public : images, logo, favicon et assets publics.
+
+Dossier backend :
+- backend/routes/api.php : routes API.
+- backend/app/Http/Controllers/Api : controleurs API.
+- backend/app/Models : modeles User, Trip, Booking, Contact.
+- backend/database/migrations : schema de base de donnees.
+- backend/database/seeders : donnees de depart.
+- backend/tests/Feature : tests fonctionnels.
+- backend/app/Http/Middleware/AdminMiddleware.php : protection des routes admin.
+
+
+3. Technologies utilisees
+-------------------------
+Frontend :
+- React 18
+- Vite
+- React Router DOM
+- TailwindCSS
+- tailwindcss-rtl
+- Framer Motion
+- Axios
+- i18next / react-i18next
+- React Hot Toast
+- React Icons
+- Recharts
+- date-fns
+- react-datepicker
+
+Backend :
+- Laravel
+- PHP 8.2+
+- Laravel Sanctum
+- MySQL
+- PHPUnit
+
+Infrastructure :
+- Docker
+- Nginx
+- Dockerfiles backend et frontend
+
+
+4. Pages publiques
+------------------
+Accueil (/)
+- Affiche un hero avec image de voyage.
+- Recherche rapide par mot-cle.
+- Redirection vers la page des voyages avec le parametre de recherche.
+- Boutons de destinations rapides : Sfax, Tunis, Mourouj, Benzarte, Gabes.
+- Affiche des statistiques marketing : destinations, voyageurs, satisfaction,
+  experience.
+- Affiche les categories de voyage :
+  Adventure, Beach, Cultural, Wildlife, Omra & Hajj.
+- Affiche les voyages en vedette.
+- Bouton "View All" vers tous les voyages.
+- Section avantages : securite, experience, support, guides.
+- Section temoignages.
+- Appels a l'action vers les voyages et vers la page contact.
+
+Voyages (/trips)
+- Liste les voyages actifs.
+- Recherche par titre, pays ou ville.
+- Filtrage par pays.
+- Filtrage par categorie.
+- Filtrage par prix maximum.
+- Filtrage par duree maximum.
+- Tri par :
+  - plus recent,
+  - prix croissant,
+  - prix decroissant,
+  - meilleure note,
+  - duree la plus courte,
+  - duree la plus longue.
+- Pagination des resultats.
+- Bouton pour ouvrir/fermer les filtres.
+- Bouton pour effacer les filtres.
+- Affiche un etat de chargement.
+- Affiche un etat vide si aucun voyage ne correspond.
+- Chaque carte de voyage mene vers la page detail.
+
+Detail voyage (/trips/:slug)
+- Affiche la grande image du voyage.
+- Affiche la galerie avec navigation par fleches et points.
+- Affiche la categorie, difficulte, badge featured.
+- Affiche ville, pays, duree, capacite maximale et note.
+- Bouton retour vers la liste des voyages.
+- Bouton favori.
+- Description complete du voyage.
+- Highlights du voyage.
+- Liste des elements inclus.
+- Liste des elements non inclus.
+- Miniatures de galerie cliquables.
+- Carte de reservation avec :
+  - date de voyage,
+  - nombre de participants,
+  - demandes speciales,
+  - calcul du prix total,
+  - bouton reserver.
+- Si l'utilisateur n'est pas connecte, le bouton propose de se connecter.
+- La reservation ouvre une modale de paiement avant creation effective.
+
+Contact (/contact)
+- Affiche les informations de contact :
+  - adresse,
+  - telephone,
+  - email.
+- Affiche les horaires de bureau.
+- Formulaire de contact avec :
+  - nom,
+  - email,
+  - sujet,
+  - message.
+- Envoie le message au backend.
+- Affiche les erreurs de validation.
+- Affiche une notification de succes.
+
+A propos (/about)
+- Presente l'histoire de l'agence.
+- Affiche des statistiques.
+- Explique la mission.
+- Affiche les valeurs de l'agence.
+- Affiche une timeline de l'evolution de l'agence.
+- Affiche une equipe.
+- Boutons vers les voyages et la page contact.
+
+Page 404
+- Page NotFound pour les routes inconnues.
+
+
+5. Authentification et compte client
+------------------------------------
+Inscription (/register)
+- Creation de compte avec :
+  - nom complet,
+  - email,
+  - telephone optionnel,
+  - mot de passe,
+  - confirmation du mot de passe.
+- Verification cote frontend que les mots de passe correspondent.
+- Creation d'un token Sanctum cote backend.
+- Connexion automatique apres inscription.
+- Sauvegarde du token et de l'utilisateur dans localStorage.
+
+Connexion (/login)
+- Connexion par email et mot de passe.
+- Possibilite d'afficher/masquer le mot de passe.
+- Redirection :
+  - vers /admin si l'utilisateur est admin,
+  - vers la page demandee ou l'accueil si utilisateur normal.
+- Affiche des identifiants demo.
+- Sauvegarde token + utilisateur dans localStorage.
+
+Deconnexion
+- Appel API logout.
+- Suppression du token localStorage.
+- Suppression des donnees utilisateur locales.
+- Redirection vers l'accueil depuis l'admin.
+
+Profil (/profile)
+- Accessible seulement aux utilisateurs connectes.
+- Affiche avatar, nom, email, role.
+- Modification du nom.
+- Modification du telephone.
+- Upload d'un avatar avec limite frontend de 2 MB.
+- Email affiche en lecture seule.
+- Affiche la date d'inscription.
+- Liens rapides :
+  - My Bookings,
+  - Saved Trips,
+  - Explore Trips.
+
+
+6. Reservations client
+----------------------
+Creation de reservation
+- Depuis la page detail d'un voyage.
+- L'utilisateur choisit une date future.
+- L'utilisateur choisit le nombre de participants.
+- L'utilisateur peut ajouter des notes/demandes speciales.
+- Le total est calcule : prix du voyage x participants.
+- Avant creation, une modale de paiement est affichee.
+
+Paiement
+- Modale de paiement simulee.
+- Methodes disponibles :
+  - carte bancaire,
+  - Flouci,
+  - paiement cash.
+- Carte bancaire :
+  - numero de carte formate,
+  - nom sur carte,
+  - expiration,
+  - CVV.
+- Flouci :
+  - telephone,
+  - message indiquant l'envoi d'un lien de paiement.
+- Cash :
+  - message indiquant le paiement a l'arrivee.
+- Apres simulation de paiement reussi, la reservation est creee.
+
+Mes reservations (/my-bookings)
+- Accessible seulement aux utilisateurs connectes.
+- Liste les reservations de l'utilisateur.
+- Affiche :
+  - image du voyage,
+  - titre,
+  - reference de reservation,
+  - statut,
+  - date,
+  - participants,
+  - pays,
+  - total paye.
+- Statuts :
+  - pending,
+  - confirmed,
+  - cancelled,
+  - completed.
+- Bouton voir le voyage.
+- Bouton annuler si le statut est pending ou confirmed.
+- Confirmation avant annulation.
+- Etat vide avec bouton pour explorer les voyages.
+
+Regles backend pour reservation
+- trip_id obligatoire et doit exister.
+- booking_date obligatoire, doit etre apres aujourd'hui.
+- participants minimum 1.
+- Verification de capacite :
+  les participants deja reserves en pending/confirmed pour la meme date sont
+  additionnes; si la capacite max est depassee, la reservation est refusee.
+- total_price calcule cote backend.
+- statut initial : pending.
+- reference generee automatiquement au format VYG-XXXXXXXX.
+
+
+7. Favoris
+----------
+Actions disponibles
+- Ajouter un voyage aux favoris.
+- Retirer un voyage des favoris.
+- Verifier si un voyage est deja favori.
+- Voir la liste des favoris.
+
+Interface
+- Bouton coeur sur les cartes de voyage.
+- Bouton coeur sur la page detail.
+- Si l'utilisateur n'est pas connecte, une notification demande la connexion.
+- Page /favorites avec toutes les destinations sauvegardees.
+- Etat vide avec bouton vers les voyages.
+
+Backend
+- Relation many-to-many entre users et trips via la table favorites.
+- Contrainte unique user_id + trip_id pour eviter les doublons.
+- Endpoint toggle pour ajouter ou supprimer en une seule action.
+
+
+8. Administration
+-----------------
+Acces admin
+- Route /admin protegee.
+- L'utilisateur doit etre connecte.
+- L'utilisateur doit avoir role = admin.
+- Sinon redirection vers /login ou /.
+
+Layout admin
+- Sidebar desktop.
+- Sidebar mobile ouvrable/fermable.
+- Navigation vers :
+  - Dashboard,
+  - Trips,
+  - Bookings,
+  - Users,
+  - Messages.
+- Affiche le nom/email admin.
+- Bouton deconnexion.
+
+Dashboard admin (/admin)
+- Charge les statistiques globales :
+  - revenu total,
+  - nombre total de reservations,
+  - nombre d'utilisateurs,
+  - nombre total de voyages,
+  - reservations en attente,
+  - messages non lus.
+- Graphique du revenu mensuel sur les 6 derniers mois.
+- Graphique des top voyages par nombre de reservations.
+- Tableau des reservations recentes.
+- Liens rapides vers la gestion des voyages et reservations.
+- Gestion d'etat loading et erreur.
+
+Gestion des voyages (/admin/trips)
+- Liste paginee des voyages.
+- Recherche dans l'interface admin.
+- Affiche pour chaque voyage :
+  - image,
+  - titre,
+  - pays,
+  - prix,
+  - duree,
+  - categorie,
+  - statut actif/inactif,
+  - badge featured.
+- Ajouter un nouveau voyage.
+- Modifier un voyage existant.
+- Supprimer un voyage avec confirmation.
+- Pagination.
+
+Formulaire voyage admin
+- Champs :
+  - titre,
+  - pays,
+  - ville,
+  - prix,
+  - duree en jours,
+  - nombre maximal de participants,
+  - categorie,
+  - difficulte,
+  - description,
+  - highlights,
+  - elements inclus,
+  - elements exclus,
+  - image principale,
+  - actif/inactif,
+  - featured/non featured.
+- Categories disponibles :
+  Adventure, Beach, Cultural, Wildlife, Wellness, City, Mountain, Cruise,
+  HajjOmra.
+- Difficultes disponibles :
+  Easy, Moderate, Hard.
+- Upload image via FormData.
+- included/excluded sont envoyes sous forme de listes.
+
+Gestion des reservations admin (/admin/bookings)
+- Liste paginee des reservations.
+- Filtrage par statut :
+  all, pending, confirmed, cancelled, completed.
+- Affiche :
+  - reference,
+  - client,
+  - email client,
+  - voyage,
+  - date,
+  - participants,
+  - total,
+  - statut.
+- Changement du statut directement par select.
+- Statuts autorises :
+  pending, confirmed, cancelled, completed.
+- Pagination.
+
+Gestion des utilisateurs admin (/admin/users)
+- Liste paginee des utilisateurs de role user.
+- Affiche :
+  - nom,
+  - email,
+  - telephone,
+  - nombre de reservations,
+  - date d'inscription.
+- Suppression d'un utilisateur avec confirmation.
+- Le backend interdit la suppression des admins via cette action.
+- Le backend contient aussi une action updateUserRole, meme si l'interface
+  actuelle ne semble pas exposer un bouton de changement de role.
+
+Gestion des messages admin (/admin/contacts)
+- Liste paginee des messages de contact.
+- Affiche :
+  - etat lu/non lu,
+  - nom,
+  - email,
+  - sujet,
+  - date.
+- Ouvrir un message dans une modale.
+- Marquer automatiquement comme lu lors de l'ouverture.
+- Bouton "read".
+- Bouton mailto pour repondre par email.
+- Affiche le nombre de messages non lus.
+
+
+9. API backend
+--------------
+Routes publiques
+- POST /api/auth/register : inscription.
+- POST /api/auth/login : connexion.
+- GET /api/trips : liste des voyages actifs avec filtres.
+- GET /api/trips/featured : voyages en vedette.
+- GET /api/trips/{slug} : detail d'un voyage actif.
+- GET /api/trips/countries : liste des pays.
+- GET /api/trips/categories : liste des categories.
+- POST /api/contacts : creation d'un message contact.
+
+Routes protegees utilisateur
+- POST /api/auth/logout : deconnexion.
+- GET /api/auth/me : utilisateur courant.
+- POST /api/auth/profile/update : mise a jour du profil.
+- GET /api/bookings : reservations de l'utilisateur.
+- GET /api/bookings/{id} : detail d'une reservation utilisateur.
+- POST /api/bookings : creation d'une reservation.
+- PATCH /api/bookings/{id}/cancel : annulation utilisateur.
+- GET /api/favorites : favoris utilisateur.
+- POST /api/favorites/{tripId} : toggle favori.
+- GET /api/favorites/{tripId}/check : verification favori.
+
+Routes admin
+- GET /api/admin/stats : statistiques dashboard.
+- GET /api/admin/users : liste des utilisateurs.
+- PATCH /api/admin/users/{id}/role : changement de role.
+- DELETE /api/admin/users/{id} : suppression utilisateur.
+- GET /api/admin/trips : liste admin des voyages.
+- POST /api/admin/trips : creation voyage.
+- PUT /api/admin/trips/{id} : modification voyage.
+- DELETE /api/admin/trips/{id} : suppression voyage.
+- GET /api/admin/bookings : liste admin des reservations.
+- PATCH /api/admin/bookings/{id}/status : modification statut reservation.
+- GET /api/admin/contacts : liste des messages.
+- PATCH /api/admin/contacts/{id}/read : marquer message comme lu.
+
+
+10. Base de donnees
+-------------------
+users
+- id
+- name
+- email unique
+- password hash
+- role : user ou admin
+- avatar nullable
+- phone nullable
+- timestamps
+
+trips
+- id
+- title
+- slug unique
+- description
+- highlights
+- country
+- city
+- price
+- duration_days
+- max_participants
+- image
+- gallery JSON
+- category
+- rating
+- reviews_count
+- is_featured
+- is_active
+- difficulty
+- included JSON
+- excluded JSON
+- timestamps
+
+bookings
+- id
+- user_id
+- trip_id
+- booking_date
+- participants
+- total_price
+- status : pending, confirmed, cancelled, completed
+- notes
+- booking_reference
+- timestamps
+
+favorites
+- id
+- user_id
+- trip_id
+- timestamps
+- contrainte unique user_id + trip_id
+
+contacts
+- id
+- name
+- email
+- subject
+- message
+- is_read
+- timestamps
+
+personal_access_tokens
+- table Laravel Sanctum pour les tokens API.
+
+
+11. Securite et controle d'acces
+--------------------------------
+- Laravel Sanctum gere les tokens d'authentification.
+- Les routes utilisateur sont protegees par auth:sanctum.
+- Les routes admin sont protegees par auth:sanctum + middleware admin.
+- Le frontend protege les routes avec :
+  - ProtectedRoute pour utilisateur connecte,
+  - AdminRoute pour admin,
+  - GuestRoute pour login/register.
+- Les donnees importantes sont validees cote backend.
+- Le backend recalcul le prix total de reservation pour eviter une manipulation
+  du prix depuis le frontend.
+- Les admins ne peuvent pas etre supprimes via deleteUser.
+
+
+12. Internationalisation et interface
+-------------------------------------
+- L'application utilise i18next.
+- Langues presentes :
+  - anglais,
+  - arabe.
+- Support RTL pour l'arabe avec direction rtl et tailwindcss-rtl.
+- Composant LanguageSwitcher pour changer la langue.
+- Plusieurs pages adaptent leur alignement selon la langue.
+
+
+13. Tests presents
+------------------
+Le backend contient des tests fonctionnels :
+- AuthTest
+- TripTest
+- BookingTest
+- FavoriteTest
+- ContactTest
+- AdminStatsTest
+
+Ces tests couvrent les grandes fonctions API : authentification, voyages,
+reservations, favoris, contacts et statistiques admin.
+
+
+14. Commandes et execution
+--------------------------
+Backend :
+- cd backend
+- composer install
+- php artisan key:generate
+- php artisan migrate
+- php artisan db:seed
+- php artisan serve --port=8000
+
+Frontend :
+- cd frontend
+- npm install
+- npm run dev
+
+Variables frontend importantes :
+- VITE_API_URL=http://localhost:8000/api
+- VITE_STORAGE_URL=http://localhost:8000/storage
+
+Identifiants demo mentionnes dans le projet :
+- Admin : admin@manarat.com / password
+- User : user@manarat.com / password
+
+
+15. Resume des actions existantes dans l'application
+----------------------------------------------------
+Visiteur :
+- Voir l'accueil.
+- Chercher un voyage.
+- Cliquer sur une destination rapide.
+- Consulter les categories.
+- Voir les voyages en vedette.
+- Voir tous les voyages.
+- Filtrer et trier les voyages.
+- Voir le detail d'un voyage.
+- Parcourir la galerie d'un voyage.
+- Voir prix, duree, pays, ville, capacite, difficulte, inclus/exclus.
+- Contacter l'agence.
+- Voir la page A propos.
+- S'inscrire.
+- Se connecter.
+
+Utilisateur connecte :
+- Se deconnecter.
+- Modifier son profil.
+- Ajouter/modifier son avatar.
+- Ajouter un voyage aux favoris.
+- Retirer un voyage des favoris.
+- Voir ses favoris.
+- Choisir une date de voyage.
+- Choisir le nombre de participants.
+- Ajouter une demande speciale.
+- Ouvrir la modale de paiement.
+- Choisir carte bancaire, Flouci ou cash.
+- Confirmer le paiement simule.
+- Creer une reservation.
+- Voir ses reservations.
+- Voir le statut de ses reservations.
+- Annuler une reservation pending ou confirmed.
+- Revenir vers le detail du voyage depuis une reservation.
+
+Administrateur :
+- Acceder au panneau admin.
+- Voir les statistiques globales.
+- Voir les revenus mensuels.
+- Voir les top voyages.
+- Voir les reservations recentes.
+- Lister les voyages.
+- Rechercher dans les voyages admin.
+- Ajouter un voyage.
+- Modifier un voyage.
+- Supprimer un voyage.
+- Activer/desactiver un voyage.
+- Marquer un voyage comme featured.
+- Uploader une image de voyage.
+- Lister les reservations.
+- Filtrer les reservations par statut.
+- Modifier le statut d'une reservation.
+- Lister les utilisateurs.
+- Supprimer un utilisateur non admin.
+- Lister les messages de contact.
+- Ouvrir un message.
+- Marquer un message comme lu.
+- Repondre par email via mailto.
+- Se deconnecter.
+
+
+16. Conclusion
+--------------
+Le projet est une plateforme complete d'agence de voyage. Il couvre le parcours
+client depuis la recherche d'un voyage jusqu'a la reservation avec paiement
+simule, ainsi que le parcours administrateur pour gerer les voyages, les
+reservations, les utilisateurs, les messages et les statistiques.
+

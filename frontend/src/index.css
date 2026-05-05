@@ -1,0 +1,385 @@
+/* src/index.css */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Default LTR styles */
+  html[dir="ltr"] {
+    direction: ltr;
+  }
+
+  /* RTL styles for Arabic */
+  html[dir="rtl"] {
+    direction: rtl;
+  }
+
+  body {
+    @apply bg-cream text-navy-900 font-sans antialiased;
+  }
+
+  /* Default font for English */
+  body,
+  html[dir="ltr"] body,
+  html[dir="ltr"] h1,
+  html[dir="ltr"] h2,
+  html[dir="ltr"] h3,
+  html[dir="ltr"] h4,
+  html[dir="ltr"] .font-display {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Arabic font */
+  html[dir="rtl"] body,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] .font-display {
+    font-family: 'Cairo', 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-amber-500 hover:bg-amber-600 text-white font-medium px-6 py-3 rounded-full
+           transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0
+           focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent border-2 border-navy-900 text-navy-900 font-medium px-6 py-3 rounded-full
+           transition-all duration-300 hover:bg-navy-900 hover:text-cream
+           focus:outline-none focus:ring-2 focus:ring-navy-500 focus:ring-offset-2;
+  }
+
+  .btn-ghost {
+    @apply bg-white/10 backdrop-blur-sm border border-white/20 text-white font-medium px-6 py-3 rounded-full
+           transition-all duration-300 hover:bg-white/20
+           focus:outline-none focus:ring-2 focus:ring-white/40;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl shadow-sm border border-navy-100 overflow-hidden
+           transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-navy-200 bg-white text-navy-900
+           placeholder-navy-400 font-sans text-sm
+           focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent
+           transition-all duration-200;
+  }
+
+  /* RTL input field adjustments */
+  html[dir="rtl"] .input-field {
+    text-align: right;
+  }
+
+  .section-title {
+    @apply font-display text-3xl md:text-4xl font-bold text-navy-900;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-500 to-amber-600;
+  }
+
+  .glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* RTL Specific Utilities */
+html[dir="rtl"] .space-x-reverse {
+  --tw-space-x-reverse: 1;
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+html[dir="rtl"] .mr-auto {
+  margin-right: auto;
+  margin-left: 0;
+}
+
+html[dir="rtl"] .ml-auto {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* RTL spacing overrides for common classes */
+html[dir="rtl"] .pl-2,
+html[dir="rtl"] .pl-3,
+html[dir="rtl"] .pl-4,
+html[dir="rtl"] .pl-5,
+html[dir="rtl"] .pl-6,
+html[dir="rtl"] .pl-8,
+html[dir="rtl"] .pl-10,
+html[dir="rtl"] .pl-12 {
+  padding-left: 0;
+}
+
+html[dir="rtl"] .pr-2,
+html[dir="rtl"] .pr-3,
+html[dir="rtl"] .pr-4,
+html[dir="rtl"] .pr-5,
+html[dir="rtl"] .pr-6,
+html[dir="rtl"] .pr-8,
+html[dir="rtl"] .pr-10,
+html[dir="rtl"] .pr-12 {
+  padding-right: 0;
+}
+
+/* RTL margin overrides */
+html[dir="rtl"] .mr-1,
+html[dir="rtl"] .mr-2,
+html[dir="rtl"] .mr-3,
+html[dir="rtl"] .mr-4,
+html[dir="rtl"] .mr-5,
+html[dir="rtl"] .mr-6 {
+  margin-right: 0;
+}
+
+html[dir="rtl"] .ml-1,
+html[dir="rtl"] .ml-2,
+html[dir="rtl"] .ml-3,
+html[dir="rtl"] .ml-4,
+html[dir="rtl"] .ml-5,
+html[dir="rtl"] .ml-6 {
+  margin-left: 0;
+}
+
+/* RTL positioning overrides */
+html[dir="rtl"] .left-0 {
+  left: auto;
+  right: 0;
+}
+
+html[dir="rtl"] .right-0 {
+  right: auto;
+  left: 0;
+}
+
+html[dir="rtl"] .left-1\/2 {
+  left: auto;
+  right: 50%;
+  transform: translateX(50%);
+}
+
+html[dir="rtl"] .right-1\/2 {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+html[dir="rtl"] .-left-4 {
+  left: auto;
+  right: -1rem;
+}
+
+html[dir="rtl"] .-right-4 {
+  right: auto;
+  left: -1rem;
+}
+
+/* RTL transform overrides for chevrons and arrows */
+html[dir="rtl"] .rotate-180 {
+  --tw-rotate: -180deg;
+}
+
+/* RTL flex direction overrides */
+html[dir="rtl"] .flex-row {
+  flex-direction: row-reverse;
+}
+
+/* Keep icons and certain elements LTR in RTL mode */
+html[dir="rtl"] .icon,
+html[dir="rtl"] [dir="ltr"],
+html[dir="rtl"] .keep-ltr {
+  direction: ltr;
+  display: inline-block;
+}
+
+/* RTL border radius adjustments for consistency */
+html[dir="rtl"] .rounded-l-xl {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-top-right-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+}
+
+html[dir="rtl"] .rounded-r-xl {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-top-left-radius: 0.75rem;
+  border-bottom-left-radius: 0.75rem;
+}
+
+/* Slider and carousel RTL support */
+html[dir="rtl"] .swiper {
+  direction: ltr;
+}
+
+html[dir="rtl"] .swiper-slide {
+  direction: rtl;
+}
+
+/* Form elements RTL */
+html[dir="rtl"] select,
+html[dir="rtl"] textarea {
+  background-position: left 0.75rem center;
+}
+
+/* Numbers and prices should stay LTR */
+html[dir="rtl"] .price,
+html[dir="rtl"] .number,
+html[dir="rtl"] .currency {
+  direction: ltr;
+  display: inline-block;
+}
+
+/* Page transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 400ms, transform 400ms;
+}
+.page-exit {
+  opacity: 1;
+}
+.page-exit-active {
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+/* RTL page transitions */
+html[dir="rtl"] .page-enter {
+  transform: translateY(12px);
+}
+html[dir="rtl"] .page-enter-active {
+  transform: translateY(0);
+}
+
+/* ========== الأجزاء التي تم إصلاحها ========== */
+
+/* Custom scrollbar - كتابة يدوية بدون @apply */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #d9e3f5;  /* navy-100 */
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #F59E0B;  /* amber-500 */
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #D97706;  /* amber-600 */
+}
+/* Ajoutez ceci dans index.css */
+.hero-image {
+  image-rendering: crisp-edges;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* RTL scrollbar position */
+html[dir="rtl"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* Selection color - كتابة يدوية */
+::selection {
+  background-color: #F59E0B;  /* amber-500 */
+  color: white;
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  @apply outline-none ring-2 ring-amber-500 ring-offset-2;
+}
+
+/* Loading animation */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Responsive font sizes for Arabic text */
+@media (max-width: 640px) {
+  html[dir="rtl"] body {
+    font-size: 14px;
+  }
+  
+  html[dir="rtl"] h1 {
+    font-size: 1.75rem;
+    line-height: 1.3;
+  }
+  
+  html[dir="rtl"] h2 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none;
+  }
+  
+  body {
+    @apply bg-white text-black;
+  } 
+}
